@@ -1,0 +1,294 @@
+// ======================================================
+// PRISMA SCHEMA (untuk MySQL / MariaDB)
+// ======================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ======================================================
+// USER & PERMISSION
+// ======================================================
+
+model user_images {
+  id   Int    @id @default(autoincrement())
+  path String
+
+  user user[]
+}
+
+model user {
+  id                Int       @id @default(autoincrement())
+  name              String
+  email             String    @unique
+  password          String
+  NIP               String?   @unique
+  last_login        DateTime?
+  id_profile_images Int?
+  profile_image     user_images? @relation(fields: [id_profile_images], references: [id])
+
+  permissions       permission[]
+  created_articles  article[] @relation("CreatedArticles")
+  approved_articles article[] @relation("ApprovedArticles")
+}
+
+model permission {
+  id        Int    @id @default(autoincrement())
+  id_user   Int
+  id_menu   Int
+  create    Boolean @default(false)
+  read      Boolean @default(false)
+  update    Boolean @default(false)
+  delete    Boolean @default(false)
+  approve   Boolean @default(false)
+  publish   Boolean @default(false)
+  unpublish Boolean @default(false)
+
+  user user @relation(fields: [id_user], references: [id])
+  menu menu @relation(fields: [id_menu], references: [id])
+}
+
+// ======================================================
+// MENU & BANNER
+// ======================================================
+
+model menu {
+  id          Int    @id @default(autoincrement())
+  menu        String
+  banners     banner[]
+  permissions permission[]
+}
+
+model banner_icon {
+  id   Int    @id @default(autoincrement())
+  path String
+
+  banners banner[]
+}
+
+model banner_background {
+  id   Int    @id @default(autoincrement())
+  path String
+
+  banners banner[]
+}
+
+model banner {
+  id            Int    @id @default(autoincrement())
+  path          String
+  text_idn      String?
+  text_eng      String?
+  icon_text_idn String?
+  icon_text_eng String?
+  id_icon       Int?
+  id_background Int?
+  id_menu       Int?
+
+  icon       banner_icon?       @relation(fields: [id_icon], references: [id])
+  background banner_background? @relation(fields: [id_background], references: [id])
+  menu       menu?              @relation(fields: [id_menu], references: [id])
+}
+
+// ======================================================
+// ARTICLE
+// ======================================================
+
+model article_category {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  articles article[]
+}
+
+model article_status {
+  id     Int    @id @default(autoincrement())
+  status String
+
+  articles article[]
+}
+
+model article_type {
+  id       Int    @id @default(autoincrement())
+  type_idn String
+  type_eng String
+
+  articles article[]
+}
+
+model article {
+  id               Int      @id @default(autoincrement())
+  title_idn        String
+  title_eng        String?
+  summary_idn      String?  @db.Text
+  summary_eng      String?  @db.Text
+  highlight        Boolean  @default(false)
+  position         Int      @default(0)
+  id_sequence      String?
+  id_sequence_type String?
+  id_type          Int?
+  id_status        Int?
+  id_category      Int?
+  id_user_create   Int?
+  id_user_approve  Int?
+
+  type          article_type?     @relation(fields: [id_type], references: [id])
+  status        article_status?   @relation(fields: [id_status], references: [id])
+  category      article_category? @relation(fields: [id_category], references: [id])
+  user_create   user?             @relation("CreatedArticles", fields: [id_user_create], references: [id])
+  user_approve  user?             @relation("ApprovedArticles", fields: [id_user_approve], references: [id])
+
+  contents      article_content[]
+  images        article_image[]
+}
+
+model article_content {
+  id          Int     @id @default(autoincrement())
+  article_id  Int
+  content_idn String? @db.Text
+  content_eng String? @db.Text
+
+  article article @relation(fields: [article_id], references: [id])
+}
+
+model article_image {
+  id         Int    @id @default(autoincrement())
+  article_id Int
+  path       String
+
+  article article @relation(fields: [article_id], references: [id])
+}
+
+// ======================================================
+// MANAGEMENT
+// ======================================================
+
+model management_image {
+  id   Int    @id @default(autoincrement())
+  path String
+
+  managements management[]
+}
+
+model management {
+  id        Int    @id @default(autoincrement())
+  name      String
+  title_idn String?
+  title_eng String?
+  position  Int     @default(0)
+  id_image  Int?
+
+  image management_image? @relation(fields: [id_image], references: [id])
+}
+
+// ======================================================
+// COVERAGE AREA
+// ======================================================
+
+model coverage_province {
+  id       Int    @id @default(autoincrement())
+  province String
+
+  areas coverage_area[]
+}
+
+model coverage_area {
+  id          Int    @id @default(autoincrement())
+  city        String
+  status      String? @default("active")
+  id_province Int
+
+  province coverage_province @relation(fields: [id_province], references: [id])
+}
+
+// ======================================================
+// CONTACT US
+// ======================================================
+
+model contact_topic {
+  id        Int    @id @default(autoincrement())
+  topic_idn String
+  topic_eng String?
+
+  messages  contact_us[]
+}
+
+model contact_us {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String
+  company_name String?
+  messages     String?  @db.Text
+  datetime     DateTime
+  id_topic     Int?
+
+  topic contact_topic? @relation(fields: [id_topic], references: [id])
+}
+
+// ======================================================
+// OUR SOLUTION
+// ======================================================
+
+model our_solution_thumbnail {
+  id   Int    @id @default(autoincrement())
+  path String
+
+  solutions our_solution[]
+}
+
+model our_solution_logo {
+  id   Int    @id @default(autoincrement())
+  path String
+
+  solutions our_solution[]
+}
+
+model our_solution_icon {
+  id   Int    @id @default(autoincrement())
+  path String
+
+  list_features our_list_feature[]
+}
+
+model our_list_excellence {
+  id          Int    @id @default(autoincrement())
+  description String?
+  deskripsi   String?
+}
+
+model our_list_feature {
+  id              Int    @id @default(autoincrement())
+  feature         String?
+  id_icon_feature Int?
+
+  icon our_solution_icon? @relation(fields: [id_icon_feature], references: [id])
+}
+
+model our_card_feature {
+  id              Int    @id @default(autoincrement())
+  feature         String?
+  fitur           String?
+  title           String?
+  judul           String?
+  id_list_feature String?
+}
+
+model our_solution {
+  id                 Int     @id @default(autoincrement())
+  description_idn    String?
+  description_eng    String?
+  type               String?
+  highlight          Boolean @default(false)
+  position           Int     @default(0)
+  id_list_excellence String?
+  id_card_feature    String?
+  id_thumbnail_image Int?
+  id_logo_image      Int?
+
+  thumbnail our_solution_thumbnail? @relation(fields: [id_thumbnail_image], references: [id])
+  logo      our_solution_logo?      @relation(fields: [id_logo_image], references: [id])
+}

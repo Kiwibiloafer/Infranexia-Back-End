@@ -1,0 +1,65 @@
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
+
+const getBanner = async (req, res) => {
+    try {
+        const { idMenu, lang } = req.body;
+
+        if (!idMenu || !lang) {
+            return res.status(400).json({
+                status_code: 400,
+                info: 'idMenu and lang are required',
+                data: null
+            });
+        }
+
+        const banner = await prisma.banner.findFirst({
+            where: {
+                id_menu: parseInt(idMenu)
+            },
+            include: {
+                menu: true,
+                icon: true,
+                background: true
+            }
+        });
+
+        if (!banner) {
+            return res.status(404).json({
+                status_code: 404,
+                info: 'Banner not found for the specified menu',
+                data: null
+            });
+        }
+
+        // Determine which language fields to use
+        const text = lang.toLowerCase() === 'idn' ? banner.text_idn : banner.text_eng;
+        const iconText = lang.toLowerCase() === 'idn' ? banner.icon_text_idn : banner.icon_text_eng;
+
+        const response = {
+            status_code: 200,
+            info: 'berhasil fetch data banner',
+            data: {
+                id: banner.id,
+                menu: banner.menu?.menu || '',
+                text: text || '',
+                iconText: iconText || '',
+                pathBanner: banner.path || '',
+                pathIcon: banner.icon?.path || ''
+            }
+        };
+
+        res.json(response);
+    } catch (error) {
+        console.error('Error in getBanner:', error);
+        res.status(500).json({
+            status_code: 500,
+            info: 'Internal server error',
+            data: null
+        });
+    }
+};
+
+module.exports = {
+    getBanner
+};
