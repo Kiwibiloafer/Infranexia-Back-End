@@ -19,8 +19,16 @@ const getBanner = async (req, res) => {
             },
             include: {
                 menu: true,
-                icon: true,
-                background: true
+                icon: {
+                    select: {
+                        path: true
+                    }
+                },
+                background: {
+                    select: {
+                        path: true
+                    }
+                }
             }
         });
 
@@ -44,7 +52,7 @@ const getBanner = async (req, res) => {
                 menu: banner.menu?.menu || '',
                 text: text || '',
                 iconText: iconText || '',
-                pathBanner: banner.path || '',
+                pathBanner: banner.background?.path || '',
                 pathIcon: banner.icon?.path || ''
             }
         };

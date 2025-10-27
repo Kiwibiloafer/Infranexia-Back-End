@@ -30,6 +30,7 @@ model user {
   NIP               String?   @unique
   last_login        DateTime?
   id_profile_images Int?
+  createAt          DateTime  @default(now())
   profile_image     user_images? @relation(fields: [id_profile_images], references: [id])
 
   permissions       permission[]
@@ -80,7 +81,6 @@ model banner_background {
 
 model banner {
   id            Int    @id @default(autoincrement())
-  path          String
   text_idn      String?
   text_eng      String?
   icon_text_idn String?
@@ -135,15 +135,36 @@ model article {
   id_category      Int?
   id_user_create   Int?
   id_user_approve  Int?
-
+  id_thumbnail     Int?     
+  createAt         DateTime @default(now())
+  updateAt         DateTime @updatedAt
+  publishAt        DateTime?
   type          article_type?     @relation(fields: [id_type], references: [id])
   status        article_status?   @relation(fields: [id_status], references: [id])
   category      article_category? @relation(fields: [id_category], references: [id])
   user_create   user?             @relation("CreatedArticles", fields: [id_user_create], references: [id])
   user_approve  user?             @relation("ApprovedArticles", fields: [id_user_approve], references: [id])
-
   contents      article_content[]
   images        article_image[]
+  thumbnail     article_image? @relation("ArticleThumbnail", fields: [id_thumbnail], references: [id])
+  @@map("article")
+}
+
+model article_image {
+  id         Int    @id @default(autoincrement())
+  article_id Int
+  path       String
+  article    article @relation(fields: [article_id], references: [id])
+  thumbnailOf article[] @relation("ArticleThumbnail")
+
+  @@map("article_image")
+}
+
+model article_sequence_type {
+  id   Int    @id @default(autoincrement())
+  type String @db.VarChar(255)
+
+  @@map("article_sequence_type")
 }
 
 model article_content {
@@ -155,13 +176,6 @@ model article_content {
   article article @relation(fields: [article_id], references: [id])
 }
 
-model article_image {
-  id         Int    @id @default(autoincrement())
-  article_id Int
-  path       String
-
-  article article @relation(fields: [article_id], references: [id])
-}
 
 // ======================================================
 // MANAGEMENT

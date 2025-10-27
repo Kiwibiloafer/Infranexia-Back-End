@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "seed": "node prisma/seed.js",
+    "seed": "node scripts/seed.js",
     "setup:quick": "npm install && npx prisma generate && npx prisma migrate dev && npm run seed",
     "db:reset": "npx prisma migrate reset",
     "db:migrate": "npx prisma migrate dev",
@@ -21,6 +21,7 @@
   "license": "ISC",
   "dependencies": {
     "@prisma/client": "^6.16.3",
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",

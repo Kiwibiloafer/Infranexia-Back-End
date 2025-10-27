@@ -17,21 +17,21 @@ prisma.$connect()
     console.error("Error connecting to the database:", err);
 });
 
-// Import router modular
+//Import router modular
 const LandingPageRoutes = require("./src/api/routes/landing.routes");
-// const OurSolutionRoutes = require("./src/api/routes/our-solution.routes");
-// const CoverageAreaRoutes = require("./src/api/routes/coverage-area.routes");
-// const AboutUsRoutes = require("./src/api/routes/about-us.routes");
-// const NewsRoutes = require("./src/api/routes/news.routes");
-// const ContactUsRoutes = require("./src/api/routes/contact-us.routes");
+const OurSolutionRoutes = require("./src/api/routes/our-solution.routes");
+const CoverageAreaRoutes = require("./src/api/routes/coverage-area.routes");
+const managementRoutes = require("./src/api/routes/management.routes");
+const ArticleRoutes = require("./src/api/routes/article.routes");
+const ContactUsRoutes = require("./src/api/routes/contact-us.routes");
 
-// Mount router
-// app.use("/api/landing-page", LandingPageRoutes);
-// app.use("/api/our-solution", OurSolutionRoutes);
-// app.use("/api/coverage-area", CoverageAreaRoutes);
-// app.use("/api/about-us", AboutUsRoutes);
-// app.use("/api/news", NewsRoutes);
-// app.use("/api/contact-us", ContactUsRoutes);
+//Mount router
+app.use("/api/landing-page", LandingPageRoutes);
+app.use("/api/our-solution", OurSolutionRoutes);
+app.use("/api/coverage-area", CoverageAreaRoutes);
+app.use("/api/management", managementRoutes);
+app.use("/api/article", ArticleRoutes);
+app.use("/api/contact-us", ContactUsRoutes);
 
 
 
