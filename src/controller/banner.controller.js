@@ -3,7 +3,9 @@ const prisma = new PrismaClient();
 
 const getBanner = async (req, res) => {
     try {
-        const { idMenu, lang } = req.body;
+        const src = { ...(req.query || {}), ...(req.body || {}) };
+        const idMenu = src.id_menu || src.idMenu;
+        const lang = src.lang;
 
         if (!idMenu || !lang) {
             return res.status(400).json({

@@ -3,7 +3,8 @@ const prisma = new PrismaClient();
 
 const getManagement = async (req, res) => {
     try {
-        const { lang = 'idn' } = req.body;
+        const src = { ...(req.query || {}), ...(req.body || {}) };
+        const lang = src.lang || 'idn';
 
         const managementData = await prisma.management.findMany({
             include: {

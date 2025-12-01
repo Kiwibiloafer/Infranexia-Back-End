@@ -293,15 +293,15 @@ model our_card_feature {
 
 model our_solution {
   id                 Int     @id @default(autoincrement())
-  description_idn    String?
-  description_eng    String?
+  description_idn    String? @db.Text
+  description_eng    String? @db.Text
   type               String?
   highlight          Boolean @default(false)
   position           Int     @default(0)
   id_list_excellence String?
   id_card_feature    String?
   id_thumbnail_image Int?
-  id_logo_image      Int?
+  id_logo_image      Int?,
 
   thumbnail our_solution_thumbnail? @relation(fields: [id_thumbnail_image], references: [id])
   logo      our_solution_logo?      @relation(fields: [id_logo_image], references: [id])

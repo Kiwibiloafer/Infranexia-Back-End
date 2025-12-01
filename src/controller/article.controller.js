@@ -3,11 +3,12 @@ const prisma = new PrismaClient();
 
 const getAllArticle = async (req, res) => {
     try {
-        const { lang = 'idn' } = req.body;
+        const src = { ...(req.query || {}), ...(req.body || {}) };
+        const lang = (src.lang || 'idn');
 
         const articles = await prisma.article.findMany({
             where: {
-                id_status: 5 // Only get published articles
+                id_status: 4 // Only get published articles
             },
             include: {
                 type: true,
@@ -52,7 +53,9 @@ const getAllArticle = async (req, res) => {
 
 const getArticleById = async (req, res) => {
     try {
-        const { lang = 'idn', id } = req.body;
+        const src = { ...(req.query || {}), ...(req.body || {}) };
+        const lang = (src.lang || 'idn');
+        const id = src.id;
 
         if (!id) {
             return res.status(400).json({
@@ -127,7 +130,10 @@ const getArticleById = async (req, res) => {
 
 const getContent = async (req, res) => {
     try {
-        const { lang = 'idn', type, id } = req.body;
+        const src = { ...(req.query || {}), ...(req.body || {}) };
+        const lang = src.lang || 'idn';
+        const type = src.type;
+        const id = src.id;
 
         // Validate required fields
         if (!type || !id) {
@@ -141,10 +147,10 @@ const getContent = async (req, res) => {
         const parsedType = parseInt(type);
         const parsedId = parseInt(id);
 
-        // Type 1: Get text content from article_content
+        // Type 1: Get text content from article_content (with language filter)
         if (parsedType === 1) {
-            const content = await prisma.article_content.findFirst({
-                where: { article_id: parsedId },
+            const content = await prisma.article_content.findUnique({
+                where: { id: parsedId },
                 select: { content_idn: true, content_eng: true }
             });
 
@@ -163,32 +169,29 @@ const getContent = async (req, res) => {
 
             return res.status(200).json({
                 status_code: 200,
-                info: 'berhasil fetch data article',
+                info: 'berhasil fetch data article content',
                 data: { content: contentText }
             });
         }
         // Type 2: Get image paths from article_image
         else if (parsedType === 2) {
-            const images = await prisma.article_image.findMany({
-                where: { article_id: parsedId },
+            const image = await prisma.article_image.findUnique({
+                where: { id: parsedId },
                 select: { path: true }
             });
 
-            if (!images || images.length === 0) {
+            if (!image) {
                 return res.status(404).json({
                     status_code: 404,
-                    info: 'No images found for this article',
+                    info: 'Image not found',
                     data: null
                 });
             }
-
-            // Extract just the paths
-            const imagePaths = images.map(img => img.path);
             
             return res.status(200).json({
                 status_code: 200,
-                info: 'berhasil fetch data images',
-                data: { content: imagePaths }
+                info: 'berhasil fetch data image',
+                data: { content: image.path }
             });
         }
         

@@ -36,7 +36,8 @@ const getProvinces = async (req, res) => {
 // Get cities by province ID
 const getCities = async (req, res) => {
     try {
-        const { province } = req.body;
+        const src = { ...(req.query || {}), ...(req.body || {}) };
+        const province = src.province;
 
         if (!province) {
             return res.status(400).json({
@@ -82,7 +83,8 @@ const getCities = async (req, res) => {
 // Check if a city has coverage
 const checkCoverage = async (req, res) => {
     try {
-        const { city } = req.body;
+        const src = { ...(req.query || {}), ...(req.body || {}) };
+        const city = src.city;
 
         if (!city) {
             return res.status(400).json({

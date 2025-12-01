@@ -3,12 +3,12 @@ const router = express.Router();
 const coverageController = require('../controller/coverage.controller');
 
 // Get all provinces
-router.get('/provinces', coverageController.getProvinces);
+router.get('/coverage/province', coverageController.getProvinces); 
 
 // Get cities by province ID
-router.post('/cities', coverageController.getCities);
+router.get('/coverage/city', coverageController.getCities); 
 
 // Check coverage for a city
-router.post('/check', coverageController.checkCoverage);
+router.get('/coverage/check', coverageController.checkCoverage);
 
 module.exports = router;

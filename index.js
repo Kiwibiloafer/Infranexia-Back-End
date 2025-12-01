@@ -8,6 +8,21 @@ const port = process.env.BACKEND_PORT;
 app.use(cors());
 app.use(express.json());
 
+app.use((req, res, next) => {
+  const start = Date.now();
+  const { method, url } = req;
+  const body = req.body;
+  const query = req.query;
+  const payload = { ...(query || {}), ...(body || {}) };
+  const hasPayload = payload && typeof payload === 'object' && Object.keys(payload).length > 0;
+  console.log(`[REQ] ${method} ${url}` + (hasPayload ? ` ` : ``), hasPayload ? payload : ``);
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    console.log(`[RES] ${method} ${url} ${res.statusCode} ${duration}ms`);
+  });
+  next();
+});
+
 // Test database connection
 prisma.$connect()
   .then(() => {
@@ -18,20 +33,22 @@ prisma.$connect()
 });
 
 //Import router modular
-const LandingPageRoutes = require("./src/api/routes/landing.routes");
-const OurSolutionRoutes = require("./src/api/routes/our-solution.routes");
-const CoverageAreaRoutes = require("./src/api/routes/coverage-area.routes");
-const managementRoutes = require("./src/api/routes/management.routes");
-const ArticleRoutes = require("./src/api/routes/article.routes");
-const ContactUsRoutes = require("./src/api/routes/contact-us.routes");
+const LandingPageRoutes = require("./src/routes/landing.routes");
+const OurSolutionRoutes = require("./src/routes/solution.routes.js");
+const CoverageAreaRoutes = require("./src/routes/coverage.routes");
+const ManagementRoutes = require("./src/routes/management.routes");
+const ArticleRoutes = require("./src/routes/article.routes");
+const ContactUsRoutes = require("./src/routes/contact.routes");
+const BannerRoutes = require("./src/routes/banner.routes");
 
 //Mount router
-app.use("/api/landing-page", LandingPageRoutes);
-app.use("/api/our-solution", OurSolutionRoutes);
-app.use("/api/coverage-area", CoverageAreaRoutes);
-app.use("/api/management", managementRoutes);
-app.use("/api/article", ArticleRoutes);
-app.use("/api/contact-us", ContactUsRoutes);
+app.use("/", LandingPageRoutes);
+app.use("/", OurSolutionRoutes);
+app.use("/", CoverageAreaRoutes);
+app.use("/", ManagementRoutes);
+app.use("/", ArticleRoutes);
+app.use("/", ContactUsRoutes);
+app.use("/", BannerRoutes);
 
 
 
@@ -42,9 +59,17 @@ app.get('/test', (req, res) => {
 	res.json({ message: "Server is running" });
 });
 
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled Rejection:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+});
+
 // Error handler global (opsional)
 app.use((err, req, res, next) => {
-	console.error('Unhandled error:', err);
+	console.error('Unhandled error:', { method: req.method, url: req.originalUrl, body: req.body, error: err });
 	res.status(500).json({ error: 'Internal server error' });
 });
 

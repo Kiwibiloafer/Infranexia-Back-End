@@ -6,10 +6,10 @@ const contactUs = async (req, res) => {
         const { name, email, company, message, idTopic } = req.body;
 
         // Validate required fields
-        if (!name || !email || !message || company || idTopic) {
+        if (!name || !email || !message) {
             return res.status(400).json({
                 status_code: 400,
-                info: 'Name, email, message, company, and idTopic are required',
+                info: 'Name, email, and message are required',
                 data: null
             });
         }
@@ -36,8 +36,8 @@ const contactUs = async (req, res) => {
             }
         });
 
-        res.status(200).json({
-            status_code: 200,
+        res.status(201).json({
+            status_code: 201,
             info: 'Pesan berhasil dikirim',
             data: null
         });
@@ -54,10 +54,14 @@ const contactUs = async (req, res) => {
 
 const getTopic = async (req, res) => {
     try {
+        const src = { ...(req.query || {}), ...(req.body || {}) };
+        const lang = (src.lang || 'idn').toLowerCase();
+
         const topics = await prisma.contact_topic.findMany({
             select: {
                 id: true,
-                topic_idn: true
+                topic_idn: true,
+                topic_eng: true
             },
             orderBy: {
                 id: 'asc'
@@ -67,7 +71,7 @@ const getTopic = async (req, res) => {
         // Transform the data to match the required format
         const formattedTopics = topics.map(topic => ({
             id: topic.id.toString(),
-            topic: topic.topic_idn
+            topic: lang === 'idn' ? topic.topic_idn : (topic.topic_eng || topic.topic_idn)
         }));
 
         res.status(200).json({
