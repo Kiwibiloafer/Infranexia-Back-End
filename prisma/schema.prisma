@@ -195,6 +195,8 @@ model management {
   title_eng String?
   position  Int     @default(0)
   id_image  Int?
+  description_idn  String?  @db.Text
+  description_eng  String?  @db.Text
 
   image management_image? @relation(fields: [id_image], references: [id])
 }
@@ -257,8 +259,8 @@ model our_solution_thumbnail {
 model our_solution_logo {
   id   Int    @id @default(autoincrement())
   path String
-
-  solutions our_solution[]
+  solution_logo           our_solution[] @relation("SolutionLogo")
+  solution_logo_highlight our_solution[] @relation("SolutionLogoHighlight")
 }
 
 model our_solution_icon {
@@ -295,14 +297,15 @@ model our_solution {
   id                 Int     @id @default(autoincrement())
   description_idn    String? @db.Text
   description_eng    String? @db.Text
-  type               String?
+  id_logo_highlight  Int?
   highlight          Boolean @default(false)
   position           Int     @default(0)
   id_list_excellence String?
   id_card_feature    String?
   id_thumbnail_image Int?
-  id_logo_image      Int?,
+  id_logo_image      Int?
 
-  thumbnail our_solution_thumbnail? @relation(fields: [id_thumbnail_image], references: [id])
-  logo      our_solution_logo?      @relation(fields: [id_logo_image], references: [id])
+  thumbnail      our_solution_thumbnail? @relation(fields: [id_thumbnail_image], references: [id])
+  logo           our_solution_logo?      @relation("SolutionLogo", fields: [id_logo_image], references: [id])
+  logo_highlight our_solution_logo?      @relation("SolutionLogoHighlight", fields: [id_logo_highlight], references: [id])
 }

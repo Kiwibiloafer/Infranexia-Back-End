@@ -1,5 +1,6 @@
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
+const { getImageAsBase64 } = require('../service/minioService');
 
 const getManagement = async (req, res) => {
     try {
@@ -19,13 +20,26 @@ const getManagement = async (req, res) => {
             }
         });
 
-        // Format the response
-        const formattedData = managementData.map(item => ({
-            id: item.id.toString(),
-            name: item.name,
-            title: lang.toLowerCase() === 'idn' ? (item.title_idn || '') : (item.title_eng || item.title_idn || ''),
-            position: item.position.toString(),
-            path: item.image?.path || ''
+        // Format the response with base64 images
+        const formattedData = await Promise.all(managementData.map(async (item) => {
+            let base64Image = '';
+            if (item.image?.path) {
+                try {
+                    base64Image = await getImageAsBase64(item.image.path);
+                } catch (error) {
+                    console.error(`Error fetching image for management ${item.id}:`, error.message);
+                }
+            }
+            
+            return {
+                id: item.id.toString(),
+                name: item.name,
+                title: lang.toLowerCase() === 'idn' ? (item.title_idn || '') : (item.title_eng || item.title_idn || ''),
+                position: item.position.toString(),
+                description: lang.toLowerCase() === 'idn' ? (item.description_idn || '') : (item.description_eng || item.description_idn || ''),
+                path: item.image?.path || '',
+                base64_image: base64Image
+            };
         }));
 
         res.status(200).json({

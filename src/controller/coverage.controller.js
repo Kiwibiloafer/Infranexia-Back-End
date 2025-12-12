@@ -49,8 +49,7 @@ const getCities = async (req, res) => {
 
         const cities = await prisma.coverage_area.findMany({
             where: {
-                id_province: parseInt(province),
-                status: 'active'
+                id_province: parseInt(province)
             },
             select: {
                 id: true,
@@ -107,6 +106,7 @@ const checkCoverage = async (req, res) => {
         res.status(200).json({
             status_code: 200,
             info: 'Status cakupan berhasil diperoleh',
+            id_city: city,
             data: coverage ? "True" : "False"
         });
 

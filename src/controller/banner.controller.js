@@ -1,5 +1,6 @@
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
+const { getImageAsBase64 } = require('../service/minioService');
 
 const getBanner = async (req, res) => {
     try {
@@ -46,6 +47,12 @@ const getBanner = async (req, res) => {
         const text = lang.toLowerCase() === 'idn' ? banner.text_idn : banner.text_eng;
         const iconText = lang.toLowerCase() === 'idn' ? banner.icon_text_idn : banner.icon_text_eng;
 
+        // Get base64 encoded images
+        const [bannerBase64, iconBase64] = await Promise.all([
+            banner.background?.path ? getImageAsBase64(banner.background.path).catch(e => '') : '',
+            banner.icon?.path ? getImageAsBase64(banner.icon.path).catch(e => '') : ''
+        ]);
+
         const response = {
             status_code: 200,
             info: 'berhasil fetch data banner',
@@ -54,8 +61,12 @@ const getBanner = async (req, res) => {
                 menu: banner.menu?.menu || '',
                 text: text || '',
                 iconText: iconText || '',
+                pathIcon: banner.icon?.path || '',
                 pathBanner: banner.background?.path || '',
-                pathIcon: banner.icon?.path || ''
+                base64: {
+                    banner: bannerBase64,
+                    icon: iconBase64
+                }
             }
         };
 
