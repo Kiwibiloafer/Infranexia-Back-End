@@ -248,8 +248,6 @@ const getArticleById = async (req, res) => {
     }
 };
 
-
-
 const getContent = async (req, res) => {
     try {
         const src = { ...(req.query || {}), ...(req.body || {}) };
@@ -334,8 +332,61 @@ const getContent = async (req, res) => {
     }
 };
 
+
+
+const subscribeEmail = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        // Validate email
+        if (!email) {
+            return res.status(400).json({
+                status_code: 400,
+                info: 'Email is required',
+                data: {}
+            });
+        }
+
+        // Check if email already exists
+        const existingEmail = await prisma.newsletter.findFirst({
+            where: { email: email }
+        });
+
+        if (existingEmail) {
+            return res.status(200).json({
+                status_code: 200,
+                info: 'Email already subscribed',
+                data: {}
+            });
+        }
+
+        // Create new subscription
+        await prisma.newsletter.create({
+            data: {
+                email: email,
+                createAt: new Date()
+            }
+        });
+
+        return res.status(201).json({
+            status_code: 201,
+            info: 'Email berhasil dikirim',
+            data: {}
+        });
+
+    } catch (error) {
+        console.error('Error subscribing email:', error);
+        return res.status(500).json({
+            status_code: 500,
+            info: 'Internal server error',
+            data: {}
+        });
+    }
+};
+
 module.exports = {
     getAllArticle,
     getArticleById,
-    getContent
+    getContent,
+    subscribeEmail
 };

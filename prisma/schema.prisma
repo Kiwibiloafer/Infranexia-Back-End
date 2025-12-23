@@ -176,6 +176,12 @@ model article_content {
   article article @relation(fields: [article_id], references: [id])
 }
 
+model newsletter {
+  id   Int    @id @default(autoincrement())
+  email String
+  createAt DateTime @default(now())
+
+}
 
 // ======================================================
 // MANAGEMENT
